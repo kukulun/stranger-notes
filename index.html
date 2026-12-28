@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>给陌生人留一句话</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #d9e4e0;
+        --bg-deep: #b9cdc6;
+        --ink: #22302c;
+        --ink-soft: #55665f;
+        --accent: #1e6b52;
+        --accent-ink: #ffffff;
+        --stamp: #b3402f;
+        --paper: #fff9ea;
+        --paper-ink: #33302a;
+        --paper-soft: #8a8172;
+        --line: rgba(34, 48, 44, 0.16);
+        --field: rgba(255, 255, 255, 0.55);
+        --glow: rgba(255, 196, 110, 0.55);
+        --shadow: rgba(28, 46, 40, 0.28);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141d26;
+          --bg-deep: #0d141c;
+          --ink: #ece5d3;
+          --ink-soft: #a7b0ac;
+          --accent: #2e8a68;
+          --accent-ink: #ffffff;
+          --stamp: #d96a55;
+          --paper: #f7efdb;
+          --paper-ink: #33302a;
+          --paper-soft: #8a8172;
+          --line: rgba(236, 229, 211, 0.18);
+          --field: rgba(255, 255, 255, 0.06);
+          --glow: rgba(255, 186, 92, 0.4);
+          --shadow: rgba(0, 0, 0, 0.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 90% 42% at 50% -6%, var(--glow), transparent 70%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap {
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+      }
+      header { text-align: center; }
+      .mailbox { width: 132px; height: auto; display: block; margin: 0 auto 6px; }
+      .mailbox .envelope { transform-origin: 100px 62px; }
+      .mailbox.wiggle .envelope { animation: peek 0.55s ease; }
+      @keyframes peek {
+        0% { transform: translateY(0) rotate(0deg); }
+        35% { transform: translateY(-9px) rotate(-4deg); }
+        70% { transform: translateY(2px) rotate(2deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+      }
+      h1 {
+        margin: 4px 0 8px;
+        font-size: clamp(30px, 8.5vw, 40px);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.25;
+      }
+      .sub {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      .count {
+        margin: 14px 0 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+      .count b { color: var(--ink); font-weight: 700; }
+
+      /* 纸条 */
+      .note-stage { margin-top: 22px; perspective: 900px; }
+      .note {
+        position: relative;
+        background:
+          repeating-linear-gradient(180deg, transparent 0 43px, rgba(90, 120, 110, 0.14) 43px 44px),
+          var(--paper);
+        color: var(--paper-ink);
+        border-radius: 6px;
+        padding: 44px 26px 26px;
+        min-height: 248px;
+        display: flex;
+        flex-direction: column;
+        transform: rotate(-0.6deg);
+        box-shadow: 0 18px 38px var(--shadow), 0 3px 8px var(--shadow);
+      }
+      .note::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 108px;
+        height: 26px;
+        transform: translateX(-50%) rotate(1.5deg);
+        background: rgba(238, 214, 150, 0.75);
+        border-left: 1px dashed rgba(120, 100, 60, 0.35);
+        border-right: 1px dashed rgba(120, 100, 60, 0.35);
+      }
+      .note.swap { animation: swap 0.45s ease; }
+      @keyframes swap {
+        0% { opacity: 0; transform: rotate(1.2deg) translateY(16px); }
+        100% { opacity: 1; transform: rotate(-0.6deg) translateY(0); }
+      }
+      .stamp {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 46px;
+        height: 46px;
+        border: 2px solid var(--stamp);
+        border-radius: 50%;
+        color: var(--stamp);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.25;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transform: rotate(9deg);
+        opacity: 0.82;
+        padding: 4px;
+      }
+      .note-text {
+        margin: 6px 0 0;
+        font-family: "Ma Shan Zheng", "KaiTi", "STKaiti", serif;
+        font-size: clamp(25px, 7vw, 31px);
+        line-height: 1.62;
+        letter-spacing: 0.01em;
+        flex: 1;
+      }
+      .note-meta {
+        margin: 22px 0 0;
+        font-size: 13px;
+        color: var(--paper-soft);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .note-meta .mine { color: var(--stamp); font-weight: 700; }
+      .note-meta { align-items: center; }
+      .note-meta-left { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .btn-like {
+        position: relative;
+        min-height: 40px;
+        padding: 7px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--stamp);
+        background: rgba(179, 64, 47, 0.07);
+        border: 1.5px solid rgba(179, 64, 47, 0.4);
+        flex-shrink: 0;
+      }
+      .btn-like svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+      .btn-like.liked { background: var(--stamp); border-color: var(--stamp); color: #fff9ea; }
+      .btn-like.liked svg { fill: currentColor; }
+      .btn-like.pop svg { animation: like-pop 0.45s ease; }
+      @keyframes like-pop {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.45) rotate(-8deg); }
+        100% { transform: scale(1); }
+      }
+
+      .actions {
+        margin-top: 22px;
+        display: flex;
+        gap: 12px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: none;
+        border-radius: 999px;
+        min-height: 52px;
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+      }
+      button:active { transform: scale(0.97); }
+      button:focus-visible, textarea:focus-visible {
+        outline: 3px solid var(--stamp);
+        outline-offset: 2px;
+      }
+      .btn-draw {
+        flex: 1.4;
+        background: var(--accent);
+        color: var(--accent-ink);
+        box-shadow: 0 8px 20px var(--shadow);
+      }
+      .btn-keep {
+        flex: 1;
+        background: transparent;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        font-weight: 500;
+      }
+      .btn-keep.done {
+        color: var(--stamp);
+        border-color: var(--stamp);
+      }
+      .kept-line {
+        margin: 12px 0 0;
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        min-height: 20px;
+      }
+
+      /* 留一句 */
+      .write {
+        margin-top: 34px;
+        border-top: 1px dashed var(--line);
+        padding-top: 26px;
+      }
+      .write h2 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .write p {
+        margin: 0 0 14px;
+        color: var(--ink-soft);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .field { position: relative; }
+      textarea {
+        width: 100%;
+        min-height: 104px;
+        resize: vertical;
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--ink);
+        background: var(--field);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px 30px;
+      }
+      textarea::placeholder { color: var(--ink-soft); opacity: 0.75; }
+      .char-count {
+        position: absolute;
+        right: 14px;
+        bottom: 10px;
+        font-size: 12px;
+        color: var(--ink-soft);
+        pointer-events: none;
+      }
+      .btn-put {
+        width: 100%;
+        margin-top: 14px;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .btn-put:disabled { opacity: 0.35; cursor: default; }
+      .btn-put:disabled:active { transform: none; }
+      .put-done {
+        margin: 14px 0 0;
+        text-align: center;
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--ink);
+        min-height: 24px;
+      }
+      .put-done:empty { min-height: 0; margin: 0; }
+
+      footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ink-soft);
+        line-height: 1.8;
+      }
+      @media (min-width: 720px) {
+        .wrap { padding-top: 48px; }
+        .note { padding: 50px 36px 30px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .note.swap, .mailbox.wiggle .envelope, .btn-like.pop svg { animation: none; }
+        button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <svg class="mailbox" id="mailbox" viewBox="0 0 200 170" role="img" aria-label="一个绿色的路边信箱，投信口里露出一角信封">
+          <!-- 路灯光晕 -->
+          <circle cx="100" cy="58" r="56" fill="rgba(255,196,110,0.22)" />
+          <!-- 信封 -->
+          <g class="envelope">
+            <rect x="72" y="34" width="56" height="38" rx="3" fill="#fff9ea" stroke="#cbbfa3" stroke-width="2" transform="rotate(-5 100 53)" />
+            <path d="M74 38 L100 58 L126 38" fill="none" stroke="#cbbfa3" stroke-width="2" transform="rotate(-5 100 53)" />
+            <rect x="114" y="40" width="9" height="11" fill="#d96a55" transform="rotate(-5 100 53)" />
+          </g>
+          <!-- 信箱身 -->
+          <path d="M48 78 a52 34 0 0 1 104 0 v44 a6 6 0 0 1 -6 6 H54 a6 6 0 0 1 -6 -6 Z" fill="#1e6b52" />
+          <path d="M48 78 a52 34 0 0 1 104 0" fill="none" stroke="#15503c" stroke-width="4" />
+          <!-- 投信口 -->
+          <rect x="66" y="70" width="68" height="9" rx="4.5" fill="#0f382a" />
+          <!-- 取信门 -->
+          <rect x="66" y="92" width="68" height="28" rx="4" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+          <circle cx="126" cy="106" r="3" fill="rgba(255,255,255,0.55)" />
+          <!-- 柱子与地面 -->
+          <rect x="93" y="128" width="14" height="30" fill="#15503c" />
+          <ellipse cx="100" cy="162" rx="58" ry="6" fill="rgba(0,0,0,0.16)" />
+        </svg>
+        <h1>给陌生人留一句话</h1>
+        <p class="sub">信箱里是别人随手留的话。<br />抽一句看看，看完你也留一句。</p>
+        <p class="count">信箱里现在有 <b id="poolCount">20</b> 句</p>
+      </header>
+
+      <section class="note-stage" aria-label="抽到的话">
+        <article class="note" id="note">
+          <div class="stamp" aria-hidden="true">陌生人<br />留</div>
+          <p class="note-text" id="noteText" aria-live="polite"></p>
+          <div class="note-meta">
+            <span class="note-meta-left">
+              <span id="noteMeta"></span>
+              <span id="noteMine" class="mine" hidden>这句是你留的</span>
+            </span>
+            <button type="button" class="btn-like" id="likeBtn" aria-pressed="false" aria-label="给这句点赞">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>
+              <span id="likeLabel">点赞</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn-draw" id="drawBtn">再抽一句</button>
+        <button type="button" class="btn-keep" id="keepBtn" aria-pressed="false">这句我收下了</button>
+      </div>
+      <p class="kept-line" id="keptLine" aria-live="polite"></p>
+
+      <section class="write" aria-labelledby="writeTitle">
+        <h2 id="writeTitle">你也留一句</h2>
+        <p>不用留名字，也不用写得好听。今天发生了什么，就写什么。</p>
+        <div class="field">
+          <label for="draft" hidden>写给陌生人的一句话</label>
+          <textarea id="draft" maxlength="60" placeholder="比如：今天没哭，算进步了。"></textarea>
+          <span class="char-count" id="charCount">0 / 60</span>
+        </div>
+        <button type="button" class="btn-put" id="putBtn" disabled>放进信箱</button>
+        <p class="put-done" id="putDone" aria-live="polite"></p>
+      </section>
+
+      <footer>
+        没人知道你是谁，写真的就行。
+      </footer>
+    </main>
+
+    <script>
+      var PRESET = [
+        { text: "加班到十一点，楼下便利店的关东煮只剩萝卜了。萝卜也行，热乎。", meta: "昨晚十一点多 · 公司楼下" },
+        { text: "考研第三年了。图书馆靠窗那个位置，我闭着眼都能走过去。", meta: "下午四点 · 图书馆" },
+        { text: "今天提了辞职。走出公司大门的时候风挺大的，我站了一会儿。", meta: "傍晚六点 · 公司门口" },
+        { text: "有点想我妈做的土豆丝。外面卖的都切太细了，不是一个味儿。", meta: "夜里十二点 · 出租屋" },
+        { text: "戒烟第19天。刚才路过小卖部，站门口闻了闻，没进去。", meta: "晚上八点 · 小卖部门口" },
+        { text: "房贷还剩23年。算了，先把这个月过完再说。", meta: "发工资那天 · 地铁上" },
+        { text: "我爸学会发语音了，一条60秒，中间全是咳嗽和找老花镜。", meta: "早上七点 · 家里" },
+        { text: "相亲对象问我有什么爱好，我说睡觉。她笑了，好像以为我在开玩笑。", meta: "周六下午 · 咖啡馆" },
+        { text: "工资到账了，先把花呗还了，剩下的够吃到月底。够就行。", meta: "中午十二点 · 工位上" },
+        { text: "楼上小孩每天六点练钢琴。弹得不好，但挺准时，我都不用定闹钟了。", meta: "早上六点 · 被窝里" },
+        { text: "分手两个月，今天把他的牙刷扔了。之前一直放着，也不知道图啥。", meta: "周日上午 · 卫生间" },
+        { text: "体检报告出来了，脂肪肝。医生说少喝酒，我把冰箱里的啤酒送邻居了。", meta: "下午三点 · 医院走廊" },
+        { text: "儿子数学考了58分。我小时候考过53，好像也没资格说他。", meta: "晚上九点 · 餐桌边" },
+        { text: "夜班上完，天都亮了。买了两根油条，边走边吃，困劲儿过去了。", meta: "清晨六点半 · 早点摊" },
+        { text: "我把微信步数关了。走多少算多少，不跟人比了。", meta: "晚上十点 · 沙发上" },
+        { text: "奶奶打电话问我吃没吃饭，我说吃了。其实还没，但不想让她惦记。", meta: "傍晚七点 · 公交车上" },
+        { text: "今天面试又没过。回来的地铁上，我把领带摘了，塞进了包里。", meta: "下午五点 · 地铁上" },
+        { text: "养的绿萝死了第三盆了。这次我决定养仙人掌，再不行就认命。", meta: "周末上午 · 阳台" },
+        { text: "下雨没带伞，跑到公交站鞋全湿了。旁边大爷把伞往我这边挪了挪。", meta: "傍晚下雨 · 公交站" },
+        { text: "28岁了，还没混出个样。但今天给家里转了两千块钱，心里挺踏实的。", meta: "夜里十一点 · 床上" }
+      ];
+
+      PRESET.forEach(function (note) {
+        note.liked = false;
+      });
+
+      var pool = PRESET.slice();
+      var bag = [];
+      var current = null;
+
+      var noteEl = document.getElementById("note");
+      var noteText = document.getElementById("noteText");
+      var noteMeta = document.getElementById("noteMeta");
+      var noteMine = document.getElementById("noteMine");
+      var poolCount = document.getElementById("poolCount");
+      var drawBtn = document.getElementById("drawBtn");
+      var keepBtn = document.getElementById("keepBtn");
+      var likeBtn = document.getElementById("likeBtn");
+      var likeLabel = document.getElementById("likeLabel");
+      var keptLine = document.getElementById("keptLine");
+      var mailbox = document.getElementById("mailbox");
+      var draft = document.getElementById("draft");
+      var charCount = document.getElementById("charCount");
+      var putBtn = document.getElementById("putBtn");
+      var putDone = document.getElementById("putDone");
+
+      function refillBag() {
+        bag = pool.slice();
+        for (var i = bag.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+        // 别让新一轮的第一句和刚看完的那句撞上
+        if (current && bag.length > 1 && bag[bag.length - 1] === current) {
+          var k = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = k;
+        }
+      }
+
+      function renderLike() {
+        if (!current) return;
+        likeBtn.classList.toggle("liked", !!current.liked);
+        likeLabel.textContent = current.liked ? "已点赞" : "点赞";
+        likeBtn.setAttribute("aria-pressed", current.liked ? "true" : "false");
+        likeBtn.setAttribute("aria-label", current.liked ? "取消点赞" : "给这句点赞");
+      }
+
+      function draw(animate) {
+        if (bag.length === 0) refillBag();
+        current = bag.pop();
+        noteText.textContent = current.text;
+        noteMeta.textContent = current.meta;
+        noteMine.hidden = !current.mine;
+        likeBtn.classList.remove("pop");
+        renderLike();
+        keepBtn.classList.remove("done");
+        keepBtn.setAttribute("aria-pressed", "false");
+        keepBtn.textContent = "这句我收下了";
+        keptLine.textContent = "";
+        if (animate) {
+          noteEl.classList.remove("swap");
+          void noteEl.offsetWidth;
+          noteEl.classList.add("swap");
+          mailbox.classList.remove("wiggle");
+          void mailbox.offsetWidth;
+          mailbox.classList.add("wiggle");
+        }
+      }
+
+      drawBtn.addEventListener("click", function () { draw(true); });
+
+      keepBtn.addEventListener("click", function () {
+        var done = keepBtn.classList.toggle("done");
+        keepBtn.setAttribute("aria-pressed", done ? "true" : "false");
+        keepBtn.textContent = done ? "收好了" : "这句我收下了";
+        keptLine.textContent = done ? "行，他那边应该能感觉到。" : "";
+      });
+
+      likeBtn.addEventListener("click", function () {
+        if (!current) return;
+        current.liked = !current.liked;
+        renderLike();
+        likeBtn.classList.remove("pop");
+        if (current.liked) {
+          void likeBtn.offsetWidth;
+          likeBtn.classList.add("pop");
+          keptLine.textContent = "点上了。";
+        } else {
+          keptLine.textContent = "";
+        }
+      });
+
+      draft.addEventListener("input", function () {
+        charCount.textContent = draft.value.length + " / 60";
+        putBtn.disabled = draft.value.trim().length === 0;
+        if (putDone.textContent) putDone.textContent = "";
+      });
+
+      putBtn.addEventListener("click", function () {
+        var text = draft.value.trim();
+        if (!text) return;
+        var mine = { text: text, meta: "刚刚 · 你留的", mine: true, liked: false };
+        pool.push(mine);
+        bag.push(mine);
+        // 把自己这句洗进剩下的牌里，别一抽就中，也别永远抽不到
+        for (var i = bag.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+        poolCount.textContent = pool.length;
+        draft.value = "";
+        charCount.textContent = "0 / 60";
+        putBtn.disabled = true;
+        putDone.textContent = "放进去了。接着抽，说不定就抽到你自己的。";
+        mailbox.classList.remove("wiggle");
+        void mailbox.offsetWidth;
+        mailbox.classList.add("wiggle");
+      });
+
+      poolCount.textContent = pool.length;
+      draw(false);
+    </script>
+  </body>
+</html>
